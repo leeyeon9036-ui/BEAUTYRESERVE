@@ -1,7 +1,34 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const bookings = pgTable("bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: text("date").notNull(),
+  time: text("time").notNull(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  school: text("school").notNull(),
+  studentId: text("student_id").notNull(),
+  email: text("email").notNull(),
+  location: text("location").notNull(),
+  priceRange: text("price_range").notNull(),
+  stylistGender: text("stylist_gender"),
+  stylistAge: text("stylist_age"),
+  desiredStyle: text("desired_style"),
+  additionalRequests: text("additional_requests"),
+  photoUrl: text("photo_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertBookingSchema = createInsertSchema(bookings).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+export type Booking = typeof bookings.$inferSelect;
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
