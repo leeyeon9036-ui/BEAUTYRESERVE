@@ -63,10 +63,60 @@ export default function BookingForm() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    alert("예약 신청이 완료되었습니다!");
+    
+    const submitFormData = new FormData();
+    submitFormData.append("date", formData.date);
+    submitFormData.append("time", formData.time);
+    submitFormData.append("name", formData.name);
+    submitFormData.append("phone", formData.phone);
+    submitFormData.append("school", formData.school);
+    submitFormData.append("studentId", formData.studentId);
+    submitFormData.append("email", formData.email);
+    submitFormData.append("location", formData.location);
+    submitFormData.append("priceRange", formData.priceRange);
+    if (formData.stylistGender) submitFormData.append("stylistGender", formData.stylistGender);
+    if (formData.stylistAge) submitFormData.append("stylistAge", formData.stylistAge);
+    if (formData.desiredStyle) submitFormData.append("desiredStyle", formData.desiredStyle);
+    if (formData.additionalRequests) submitFormData.append("additionalRequests", formData.additionalRequests);
+    if (formData.photo) submitFormData.append("photo", formData.photo);
+
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        body: submitFormData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit booking");
+      }
+
+      const result = await response.json();
+      alert("예약 신청이 완료되었습니다!");
+      
+      // Reset form
+      setFormData({
+        date: "",
+        time: "",
+        name: "",
+        phone: "",
+        school: "",
+        studentId: "",
+        email: "",
+        location: "",
+        priceRange: "",
+        stylistGender: "",
+        stylistAge: "",
+        desiredStyle: "",
+        additionalRequests: "",
+        photo: null,
+      });
+      setPhotoPreview("");
+    } catch (error) {
+      console.error("Error submitting booking:", error);
+      alert("예약 신청 중 오류가 발생했습니다. 다시 시도해주세요.");
+    }
   };
 
   return (
